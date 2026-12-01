@@ -1,0 +1,112 @@
+name: SD 1.5 modellar (GGUF)
+
+# Har bir SD 1.5 checkpoint ni HuggingFace dan yuklab, stable-diffusion.cpp bilan GGUF ga o'tkazadi:
+# UNet va CLIP — q8_0 (sifat deyarli o'zgarmaydi, hajm ~2 barobar kichik), VAE — f16.
+# So'ng test/portrait.jpg da img2img sinovi o'tkaziladi va natija "v1" release ga joylanadi.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/sd15.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # ProFoto ilovasidagi bilan bir xil stable-diffusion.cpp versiyasi
+  SDCPP_COMMIT: f957fa3d2af4ac947a54fab22a1ddfe99042ba58
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - name: realistic_vision_v6
+            repo: SG161222/Realistic_Vision_V6.0_B1_noVAE
+            pattern: '^Realistic_Vision_V6\.0_NV_B1_fp16\.safetensors$'
+            vae: https://huggingface.co/stabilityai/sd-vae-ft-mse-original/resolve/main/vae-ft-mse-840000-ema-pruned.safetensors
+          - name: cyberrealistic
+            repo: cyberdelia/CyberRealistic
+            pattern: '^CyberRealistic_FINAL_FP16\.safetensors$'
+            vae: ''
+          - name: absolute_reality_181
+            repo: Lykon/AbsoluteReality
+            pattern: '^AbsoluteReality_1\.8\.1_pruned\.safetensors$'
+            vae: ''
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Diskda joy ochish
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: stable-diffusion.cpp yig'ish
+        run: |
+          git clone -q https://github.com/leejet/stable-diffusion.cpp sdcpp
+          cd sdcpp && git checkout -q "$SDCPP_COMMIT" && git submodule update --init --depth 50 ggml
+          cmake -B build -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build build -j4 --target sd-cli 2>&1 | tail -2
+          ls -la build/bin
+
+      - name: Checkpoint ni yuklab olish
+        run: |
+          set -euo pipefail
+          echo "Fayllar ($REPO):"
+          curl -fsSL "https://huggingface.co/api/models/$REPO" | jq -r '.siblings[].rfilename' | grep -i safetensors || true
+          FILE=$(curl -fsSL "https://huggingface.co/api/models/$REPO" | jq -r '.siblings[].rfilename' | grep -E "$PATTERN" | head -1)
+          test -n "$FILE" || { echo "::error::$REPO da $PATTERN topilmadi"; exit 1; }
+          echo "Tanlandi: $FILE"
+          curl -fL --retry 8 --retry-all-errors -o model.safetensors "https://huggingface.co/$REPO/resolve/main/$FILE"
+          if [ -n "$VAE" ]; then curl -fL --retry 8 --retry-all-errors -o vae.safetensors "$VAE"; fi
+          ls -la *.safetensors
+        env:
+          REPO: ${{ matrix.repo }}
+          PATTERN: ${{ matrix.pattern }}
+          VAE: ${{ matrix.vae }}
+
+      - name: GGUF ga o'tkazish (q8_0, VAE f16)
+        run: |
+          set -euo pipefail
+          OUT="sd15_${{ matrix.name }}_q8_0.gguf"
+          VAEARG=""
+          if [ -f vae.safetensors ]; then VAEARG="--vae vae.safetensors"; fi
+          ./sdcpp/build/bin/sd-cli -M convert -m model.safetensors $VAEARG -o "$OUT" --type q8_0 \
+            --tensor-type-rules '^first_stage_model\.=f16,^vae\.=f16'
+          rm -f model.safetensors vae.safetensors
+          ls -la "$OUT"
+          sha256sum "$OUT" | tee "$OUT.sha256"
+          echo "OUT=$OUT" >> "$GITHUB_ENV"
+
+      - name: img2img sinovi
+        run: |
+          set -euo pipefail
+          START=$(date +%s)
+          ./sdcpp/build/bin/sd-cli -m "$OUT" -i test/portrait.jpg -o sample.png \
+            -p "professional portrait photo, soft studio lighting, natural skin texture, sharp focus, 85mm lens" \
+            -n "cartoon, painting, illustration, plastic skin, blurry, deformed, lowres" \
+            --strength 0.35 --steps 20 --sampling-method dpm++2m --scheduler karras --cfg-scale 5 \
+            -W 384 -H 512 --seed 42 -t 4 --diffusion-fa 2>&1 | grep -vE "^\s*\|" | tail -25
+          echo "Vaqt: $(( $(date +%s) - START )) s"
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, io
+          from PIL import Image
+          a = Image.open('test/portrait.jpg').convert('RGB'); b = Image.open('sample.png').convert('RGB').resize(a.size)
+          s = Image.new('RGB', (a.width * 2, a.height)); s.paste(a, (0, 0)); s.paste(b, (a.width, 0))
+          buf = io.BytesIO(); s.save(buf, 'JPEG', quality=85)
+          print('SAMPLE_BASE64_BEGIN'); print(base64.b64encode(buf.getvalue()).decode()); print('SAMPLE_BASE64_END')
+          PY
+
+      - name: Release v1 ga joylash
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1
+          files: |
+            ${{ env.OUT }}
+            ${{ env.OUT }}.sha256
+          fail_on_unmatched_files: true
