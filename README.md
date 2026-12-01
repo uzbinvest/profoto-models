@@ -1,0 +1,21 @@
+# ProFoto — AI modellar
+
+[ProFoto](https://github.com/uzbinvest/Profoto) Android ilovasi foydalanadigan AI modellarning ochiq nusxasi.
+Ilova modellarni faqat shu reponing **[v1 release](../../releases/tag/v1)** sidan yuklab oladi va har bir faylni
+SHA-256 bilan tekshiradi — boshqa loyihalarning serverlariga bog'liq emas.
+
+Modellar `models.txt` da ro'yxatlangan. Release ni `Modellarni joylash` workflow'i yaratadi:
+har bir faylni yuklab oladi, SHA-256 ni tekshiradi va release ga joylaydi.
+Yangi model qo'shish uchun `models.txt` ga qator qo'shish kifoya.
+
+| Fayl | Vazifasi | Hajmi | Mualliflar | Litsenziya |
+|---|---|---|---|---|
+| `gfpgan_1.4.onnx` | Yuzni tiklash | 340 MB | TencentARC — [GFPGAN](https://github.com/TencentARC/GFPGAN) | Apache-2.0 |
+| `codeformer.onnx` | Tabiiy yuz tiklash | 377 MB | S-Lab, NTU — [CodeFormer](https://github.com/sczhou/CodeFormer) | S-Lab License 1.0 — **faqat notijorat** |
+| `restoreformer_plus_plus.onnx` | Yuzni tiklash (o'xshashlikni saqlab) | 294 MB | [RestoreFormer++](https://github.com/wzhouxiff/RestoreFormerPlusPlus) | Apache-2.0 |
+| `gpen_bfr_512.onnx` | Juda xira yuzlar | 284 MB | Alibaba DAMO — [GPEN](https://github.com/yangxy/GPEN) | **faqat notijorat** |
+| `real_esrgan_x2.onnx` | Tiniqlik (yengil blur) | 70 MB | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) | BSD-3-Clause |
+| `modnet.onnx` | Odamni fondan ajratish | 26 MB | [MODNet](https://github.com/ZHKKKe/MODNet) | Apache-2.0 |
+
+ONNX formatiga o'tkazilgan nusxalar [FaceFusion](https://github.com/facefusion/facefusion-assets) loyihasidan olingan.
+Har bir model o'z mualliflarining litsenziyasiga bo'ysunadi; CodeFormer va GPEN tijoriy maqsadda ishlatilmasligi kerak.

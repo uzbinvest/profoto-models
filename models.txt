@@ -1,0 +1,7 @@
+# fayl_nomi  sha256  manba (birinchi nusxa olingan joy)
+gfpgan_1.4.onnx accc4757b26bdb89b32b4d3500d4f79c9dff97c1dd7c7104bf9dcb95e3311385 https://github.com/facefusion/facefusion-assets/releases/download/models-3.0.0/gfpgan_1.4.onnx
+codeformer.onnx 21710e7ab61c82683576c428e9c1b6fe1ed419586b7b39e394c3449c294b550f https://github.com/facefusion/facefusion-assets/releases/download/models-3.0.0/codeformer.onnx
+restoreformer_plus_plus.onnx 164818b70d1745da4108a45c9263b05452236d14ac0ffab2202af0ac4a438195 https://github.com/facefusion/facefusion-assets/releases/download/models-3.0.0/restoreformer_plus_plus.onnx
+gpen_bfr_512.onnx d5f066b9068a8b74217f9712e28e875a6144629b108a6f7355acbdb3a2832c54 https://github.com/facefusion/facefusion-assets/releases/download/models-3.0.0/gpen_bfr_512.onnx
+real_esrgan_x2.onnx 5be2d62ab3b0357986efb20a19638334c0e7a2a055ccbc52c77063da0482b3bb https://github.com/facefusion/facefusion-assets/releases/download/models-3.0.0/real_esrgan_x2.onnx
+modnet.onnx a9edce4b47653992aacd1bee48126e65a415ed54e2ecbe51bdca25a8cab0c0d3 https://github.com/facefusion/facefusion-assets/releases/download/models-3.5.0/modnet.onnx
