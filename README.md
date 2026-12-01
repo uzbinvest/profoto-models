@@ -15,7 +15,8 @@ Yangi model qo'shish uchun `models.txt` ga qator qo'shish kifoya.
 | `restoreformer_plus_plus.onnx` | Yuzni tiklash (o'xshashlikni saqlab) | 294 MB | [RestoreFormer++](https://github.com/wzhouxiff/RestoreFormerPlusPlus) | Apache-2.0 |
 | `gpen_bfr_512.onnx` | Juda xira yuzlar | 284 MB | Alibaba DAMO — [GPEN](https://github.com/yangxy/GPEN) | **faqat notijorat** |
 | `real_esrgan_x2.onnx` | Tiniqlik (yengil blur) | 70 MB | [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN) | BSD-3-Clause |
+| `ultra_sharp_2_x4.onnx` | Tiniqlik + tekstura | 52 MB | Kim2091 — [4x-UltraSharpV2](https://huggingface.co/Kim2091/UltraSharpV2) | CC-BY-NC-SA 4.0 — **faqat notijorat** |
 | `modnet.onnx` | Odamni fondan ajratish | 26 MB | [MODNet](https://github.com/ZHKKKe/MODNet) | Apache-2.0 |
 
 ONNX formatiga o'tkazilgan nusxalar [FaceFusion](https://github.com/facefusion/facefusion-assets) loyihasidan olingan.
-Har bir model o'z mualliflarining litsenziyasiga bo'ysunadi; CodeFormer va GPEN tijoriy maqsadda ishlatilmasligi kerak.
+Har bir model o'z mualliflarining litsenziyasiga bo'ysunadi; CodeFormer, GPEN va UltraSharp tijoriy maqsadda ishlatilmasligi kerak.
